@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>voca 2.0 · IELTS 口语意群助手</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="wash"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">voca<i>2.0</i></span>
+    <span class="brand-sub">IELTS Speaking · 意群流</span>
+  </div>
+
+  <div class="microline">
+    <span>KEY WORDS / 关键词</span><b></b><span>REAL-TIME CHATTING / 实时聊天</span>
+  </div>
+
+  <div class="top-actions">
+    <button class="pill" id="exportBtn" title="导出 txt / 录音">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/></svg>
+      <span>导出 Export</span>
+    </button>
+    <button class="iconbtn" id="collectionBtn" title="我的收藏">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4L4.2 9.3l5.4-.8z"/><path d="M19 3v4M17 5h4" class="plus"/></svg>
+      <span class="icon-label">My Collection<br />我的收藏</span>
+    </button>
+    <button class="iconbtn" id="settingsBtn" title="AI 设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M4.2 7.5l1.9 1.1M17.9 15.4l1.9 1.1M4.2 16.5l1.9-1.1M17.9 8.6l1.9-1.1"/></svg>
+      <span class="icon-label">AI 设置<br />Engine</span>
+    </button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="cloud" id="cloud" aria-live="polite">
+    <div class="cloud-ghost" id="cloudGhost">
+      <div class="ghost-row g1"><b>Expression</b><span>上位 · 固定表达，整句说出口</span></div>
+      <div class="ghost-row g2"><b>Topic item</b><span>具体项 · 瑜伽、跑步、理发店</span></div>
+      <div class="ghost-row g3"><b>Its own words</b><span>下位 · 点 ▾ 展开它自己的词</span></div>
+    </div>
+    <div class="topic-tag" id="topicTag" data-state="idle">
+      <span class="topic-k">Topic / 当前话题</span>
+      <span class="topic-en" id="topicEn">待开始</span>
+      <span class="topic-zh" id="topicZh">先说一句话，我来解析意群</span>
+    </div>
+  </div>
+
+  <div class="orb-wrap">
+    <div class="orb-halo" id="orbHalo"></div>
+    <button class="orb" id="orb" aria-label="点一下开始，双击重置">
+      <span class="orb-sheen"></span>
+      <span class="orb-rim"></span>
+    </button>
+    <div class="orb-hint">
+      <span class="hint-line">点一下开始 · 双击重置关键词</span>
+      <button class="cc-toggle" id="ccToggle" aria-pressed="true" title="双语字幕开关"><i></i><span>CC</span></button>
+      <label class="lang-wrap">
+        <select id="langSel" aria-label="字幕翻译语言">
+          <option value="Simplified Chinese">中</option>
+          <option value="Japanese">日</option>
+          <option value="Korean">韩</option>
+          <option value="Spanish">西</option>
+          <option value="None">Off</option>
+        </select>
+      </label>
+      <button class="demo-btn" id="demoBtn">示例 Demo</button>
+    </div>
+  </div>
+
+  <aside class="bubble" id="bubble">
+    <div class="bubble-tabs" id="bubbleTabs" role="tablist">
+      <button class="on" data-tab="hints" role="tab">1 · AI 提示</button>
+      <button data-tab="history" role="tab">2 · 历史</button>
+      <button data-tab="dict" role="tab">3 · 词典</button>
+    </div>
+
+    <div class="bubble-body">
+      <section class="pane" data-pane="hints">
+        <div class="pane-block">
+          <div class="micro">NOW / 当前意群</div>
+          <p class="summary-en" id="sumEn">准备好说点什么，我会把你此刻的表达拆成上/下位词。</p>
+          <p class="summary-zh" id="sumZh"></p>
+        </div>
+        <div class="pane-block" id="upgradeBlock" hidden>
+          <div class="micro">UPGRADE / 换一种说法</div>
+          <div class="upgrade-row"><s id="upFrom"></s><span class="arrow">→</span><b id="upTo"></b></div>
+          <p class="summary-zh" id="upZh"></p>
+        </div>
+        <div class="pane-block">
+          <div class="micro">SAY NEXT / 可以接着说</div>
+          <ul class="sug-list" id="sugList">
+            <li class="sug-empty">说出一个意群后，这里会给你 2 句可以直接说的英文。</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="history" hidden>
+        <div class="micro pane-micro">TRANSCRIPT / 逐句记录</div>
+        <div class="hist-list" id="histList">
+          <p class="hist-empty">还没有记录。点一下球体开始，或按左下角录音键。</p>
+        </div>
+      </section>
+
+      <section class="pane" data-pane="dict" hidden>
+        <div class="dict-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M16 16l4 4"/></svg>
+          <input id="dictInput" type="search" placeholder="查词 / 搭配 / 下位词" />
+        </div>
+        <div class="dict-body" id="dictBody">
+          <p class="hist-empty">云上的每个颗粒都能点开看：上位词、搭配、下位词和例句。</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="bubble-foot">
+      <span id="engineLabel">内置语义库</span>
+      <span class="dot"></span>
+      <span id="wordCount">0 词</span>
+    </div>
+  </aside>
+</main>
+
+<div class="subtitles" id="subtitles" hidden>
+  <div class="sub-en" id="subEn"></div>
+  <div class="sub-zh" id="subZh"></div>
+</div>
+
+<footer class="dock">
+  <div class="dock-left">
+    <button class="rec-btn" id="recBtn" aria-label="开始录制">
+      <span class="rec-ring"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.4" width="6" height="10.2" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0M12 17.8V21M9 21h6"/></svg>
+    </button>
+    <div class="rec-meta">
+      <div class="rec-time" id="recTime">00:00</div>
+      <div class="rec-state" id="recState">待录制</div>
+    </div>
+  </div>
+
+  <div class="dock-right">
+    <button class="type-btn" id="typeBtn" title="没有麦克风时用打字模拟">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="11" rx="2.6"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 13.4h10"/></svg>
+      <span>打字</span>
+    </button>
+    <button class="upload-btn" id="uploadBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0 3.6 3.6M12 5 8.4 8.6M5 16.5v2.1c0 .8.6 1.4 1.4 1.4h11.2c.8 0 1.4-.6 1.4-1.4v-2.1"/></svg>
+      <span>Upload References / 上传参考</span>
+    </button>
+    <input id="fileInput" type="file" multiple accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp" hidden />
+  </div>
+</footer>
+
+<div class="ref-strip" id="refStrip" hidden></div>
+
+<div class="typing-bar" id="typingBar" hidden>
+  <input id="typingInput" type="text" placeholder="打一句话，回车当作一个意群 / Type one sense group, press Enter" />
+  <button id="typingSend">发送</button>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="sheet" id="sheetCollection" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <div>
+        <div class="micro">MY COLLECTION / 我的收藏</div>
+        <h2 class="sheet-title">记录本 <span class="sheet-count" id="colCount">0</span></h2>
+      </div>
+      <button class="icon-close" data-close>×</button>
+    </div>
+    <div class="col-filters" id="colFilters">
+      <button class="f-chip on" data-filter="all">全部</button>
+      <button class="f-chip" data-filter="expression">上位表达</button>
+      <button class="f-chip" data-filter="node">具体项</button>
+      <button class="f-chip" data-filter="child">下位词</button>
+      <button class="f-chip" data-filter="phrase">句子</button>
+    </div>
+    <div class="col-grid" id="colGrid"></div>
+    <div class="sheet-foot">
+      <button class="btn-ghost" id="colExport">导出 TXT</button>
+      <button class="btn-ghost danger" id="colClear">清空</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetSettings" hidden>
+  <div class="sheet-card narrow">
+    <div class="sheet-head">
+      <div>
+        <div class="micro">AI ENGINE / 语义引擎</div>
+        <h2 class="sheet-title">接一个大模型</h2>
+      </div>
+      <button class="icon-close" data-close>×</button>
+    </div>
+    <p class="sheet-note">不填也能用：内置语义库按话题包解析意群。填入 OpenAI 兼容接口（DeepSeek / 通义 / OpenAI…）后，切到真正的「实时语义流解析」。Key 只保存在内存里，刷新即清空。</p>
+    <div class="form">
+      <label>服务商<select id="setProvider">
+        <option value="deepseek">DeepSeek</option>
+        <option value="openai">OpenAI 兼容</option>
+        <option value="custom">自定义</option>
+      </select></label>
+      <label>Base URL<input id="setBase" type="text" placeholder="https://api.deepseek.com/v1" /></label>
+      <label>模型<input id="setModel" type="text" placeholder="deepseek-chat" /></label>
+      <label>API Key<input id="setKey" type="password" placeholder="sk-..." autocomplete="off" /></label>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn-ghost" id="setClear">清除</button>
+      <button class="btn-solid" id="setSave">保存并启用</button>
+      <span class="set-status" id="setStatus"></span>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheetExport" hidden>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <div>
+        <div class="micro">EXPORT / 导出</div>
+        <h2 class="sheet-title">本次练习</h2>
+      </div>
+      <button class="icon-close" data-close>×</button>
+    </div>
+    <div class="sheet-foot left">
+      <button class="btn-solid" id="dlTxt">下载 transcript.txt</button>
+      <button class="btn-ghost" id="dlAudio">下载录音 .webm</button>
+      <button class="btn-ghost" id="copyTxt">复制全文</button>
+      <span class="set-status" id="exportStatus"></span>
+    </div>
+    <textarea class="export-box" id="exportBox" readonly></textarea>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden><img id="lightboxImg" alt="参考图片" /></div>
+
+<script src="assets/js/lexicon.js"></script>
+<script src="assets/js/engine.js"></script>
+<script src="assets/js/speech.js"></script>
+<script src="assets/js/cloud.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
