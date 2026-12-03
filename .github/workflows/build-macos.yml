@@ -1,0 +1,50 @@
+name: Build macOS DMG
+
+# 在 macOS 机器上打包 .dmg。Windows / Linux 无法产出 dmg（需要 hdiutil），
+# 所以这里用 GitHub 托管的 macOS runner 来构建。
+#
+# 用法：
+#   1) 仓库 Actions 页面 → Build macOS DMG → Run workflow；
+#   2) 或者打一个 tag（如 v1.0.0）自动触发。
+# 构建完成后在运行详情页底部的 Artifacts 里下载 便笺-x.y.z.dmg。
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 生成渲染目录（app/renderer）
+        run: node build-all.mjs
+
+      - name: 安装依赖
+        working-directory: app
+        run: npm install
+
+      - name: 打包 dmg
+        working-directory: app
+        run: npx electron-builder --mac dmg --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: 列出产物
+        run: ls -lh dist || true
+
+      - name: 上传 dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmg
+          path: dist/*.dmg
+          if-no-files-found: error

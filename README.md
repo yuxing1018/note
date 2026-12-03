@@ -77,10 +77,39 @@ npm start              # 启动
 ### 打包成可分发程序（可选）
 
 ```bash
-node build-dist.mjs
+cd app
+npm install
+npm run dist:win    # Windows 安装包（NSIS）
+npm run dist:mac    # macOS 的 .dmg —— 只能在 macOS 上跑
 ```
 
-需要额外安装 `electron-builder`，产物在 `dist/`。
+产物都在仓库根目录的 `dist/`。
+
+### macOS 的 .dmg
+
+**`.dmg` 必须在 macOS 上生成**（打包过程要调用系统的 `hdiutil`），Windows / Linux 都做不出来。三种办法：
+
+**办法 1：用仓库自带的 GitHub Actions（不需要自己有 Mac，推荐）**
+
+1. 打开仓库 → **Actions** → 左侧 **Build macOS DMG** → 右侧 **Run workflow**；
+2. 等 3～5 分钟；
+3. 运行详情页底部 **Artifacts → dmg**，下载 `便笺-1.0.0.dmg`。
+
+也可以打 tag 自动触发：`git tag v1.0.0 && git push origin v1.0.0`。
+
+**办法 2：借用一台 Mac**
+
+```bash
+node build-all.mjs
+cd app && npm install
+npx electron-builder --mac dmg --publish never
+```
+
+**办法 3：找有 Mac 的同事代打**，把仓库给他，跑上面两条命令。
+
+> 说明：项目**没有 Apple 开发者签名证书**，打出来的 dmg 未签名。macOS 用户第一次打开需要「右键 → 打开」，或在「系统设置 → 隐私与安全性」里点「仍要打开」；也可用 `xattr -dr com.apple.quarantine /Applications/便笺.app` 去掉隔离标记。
+
+图标：`app/build/icon.png` 是从 `icon.ico` 里取出的 256×256 图层，够用；若有 1024×1024 PNG，替换它会让 Dock 图标更清晰。
 
 ---
 
