@@ -1,0 +1,12 @@
+{
+  "name": "bianqian-desk",
+  "productName": "便笺",
+  "version": "1.0.0",
+  "description": "便笺 · 装置台（桌面版）",
+  "main": "main.js",
+  "private": true,
+  "author": "",
+  "devDependencies": {
+    "electron": "^45.0.0"
+  }
+}

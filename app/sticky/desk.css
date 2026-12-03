@@ -1,0 +1,567 @@
+﻿* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  user-select: none;
+  color: #26241f;
+}
+
+/* ---------- 鍙充晶璐磋竟鐨勬爣绛炬潯 ---------- */
+.strip { position: fixed; inset: 0; }
+.strip::after {
+  content: "";
+  position: absolute;
+  right: 0; top: 50%;
+  width: 3px; height: 72px;
+  margin-top: -36px;
+  border-radius: 3px 0 0 3px;
+  background: rgba(20, 20, 30, 0.12);
+  transition: opacity 0.2s;
+}
+.strip:hover::after { opacity: 0; }
+.tabs {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 38px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 9px;
+  padding: 30px 0 10px;
+  opacity: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  transition: opacity 0.22s ease;
+}
+.tabs::-webkit-scrollbar { width: 0; height: 0; }
+/* 璐村乏杈癸細鏁存潯闀滃儚杩囨潵锛堝渾瑙掋€侀槾褰辨湞鍙筹級 */
+.strip.is-left .tabs { right: auto; left: 0; align-items: flex-start; }
+.strip.is-left .tab {
+  border-radius: 0 12px 12px 0;
+  box-shadow: 8px 2px 16px -10px rgba(20, 20, 30, 0.55), inset -1px 0 0 rgba(255, 255, 255, 0.5);
+}
+.strip.is-left .tab:hover { width: 40px; }
+.strip.is-left { }
+.strip.is-left::after { right: auto; left: 0; border-radius: 0 3px 3px 0; }
+.strip:hover .tabs, .strip:hover .cards { opacity: 1; transform: none; }
+/* 鍒氭墦寮€鏃跺厛浜竴涓嬶紝璁╀汉鐭ラ亾杩欓噷鏈変竴鎺掓爣绛?*/
+.strip.peek .tabs, .strip.peek .cards { opacity: 1; transform: none; }
+/* 鏄剧ず鏂瑰紡锛堥厤缃彴銆岃创杈规爣绛炬潯銆嶏級锛氬父鏄?/ 浠呮偓鍋?/ 鍏抽棴 */
+.strip.is-always .tabs, .strip.is-always .cards { opacity: 1 !important; transform: none !important; }
+.strip.is-hover:not(:hover) .tabs, .strip.is-hover:not(:hover) .cards { opacity: 0; }
+.strip.is-off .tabs, .strip.is-off .cards { opacity: 0 !important; pointer-events: none; transform: none !important; }
+.strip.is-off::after { opacity: 1; }
+.tab {
+  --c: #ffffff;
+  width: 26px; height: 58px;
+  border: 0;
+  padding: 0;
+  border-radius: 12px 0 0 12px;
+  background: var(--c);
+  box-shadow: -8px 2px 16px -10px rgba(20, 20, 30, 0.55), inset 1px 0 0 rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: width 0.22s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.2s;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  color: rgba(38, 36, 31, 0.45);
+  overflow: hidden;
+}
+.tab:hover { width: 40px; }
+.tab.is-done { opacity: 0.45; }
+.tab.free { --c: #efece5; }
+
+.cards {
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 268px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 0;
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
+.card {
+  --c: #ffffff;
+  width: 240px;
+  border: 0;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px 0 0 12px;
+  background: var(--c);
+  box-shadow: -12px 6px 24px -16px rgba(20, 20, 30, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #26241f;
+  transition: transform 0.2s, opacity 0.2s;
+  overflow: hidden;
+}
+.card:hover { transform: translateX(-6px); }
+.card .ct { display: block; max-height: 4.6em; overflow: hidden; white-space: pre-wrap; }
+.card .cm { display: block; margin-top: 5px; font-size: 9px; opacity: 0.5; }
+.card.is-done .ct { opacity: 0.55; text-decoration: line-through; }
+.card.free { --c: #efece5; }
+
+.add, .mode, .closer {
+  position: absolute;
+  right: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4px 10px -6px rgba(20, 20, 30, 0.6);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+  color: #6d6a60;
+  font-size: 9px;
+  line-height: 1;
+}
+.add { display: none; }
+.mode { bottom: 6px; padding: 3px 7px; }
+.closer { top: 6px; width: 18px; height: 18px; padding: 0; }
+.strip:hover .add, .strip:hover .mode, .strip:hover .closer { opacity: 1; }
+.closer:hover { color: #b0522d; }
+.tpl {
+  position: absolute;
+  right: 26px; bottom: 30px;
+  min-width: 132px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 18px 36px -22px rgba(20, 20, 30, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px);
+}
+.tpl button {
+  display: block; width: 100%; text-align: left;
+  border: 0; background: none; border-radius: 8px;
+  padding: 7px 9px; font-size: 11px; color: #3a3833; cursor: pointer;
+}
+.tpl button:hover { background: rgba(16, 16, 20, 0.06); }
+
+/* 璐村埌涓?涓嬭竟锛氭暣鏉″彉妯帓 */
+.strip.is-top .tabs, .strip.is-bottom .tabs {
+  right: auto; left: 0; top: 0; bottom: auto;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 34px 0 8px;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+/* 妯帓鏃舵姄鎵嬮拤鍦ㄦ渶宸﹁竟锛屾案杩滄姄寰楀埌 */
+.strip.is-top .grip-tab, .strip.is-bottom .grip-tab { position: sticky; left: 8px; }
+.strip.is-top .tab, .strip.is-bottom .tab {
+  width: 46px; height: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px -8px rgba(20, 20, 30, 0.5);
+}
+.strip.is-top .tab:hover, .strip.is-bottom .tab:hover { width: 46px; }
+.strip.is-top .strip::after, .strip.is-bottom .strip::after { display: none; }
+/* 鏍囩寰堝锛氳嚜鍔ㄥ彉鐭?*/
+.tabs.is-dense .tab { height: 40px; font-size: 10px; }
+.tabs.is-dense .tab:hover { width: 36px; }
+
+/* 绱㈠紩灏忓崱鎶撴墜锛氬拰鏍囩鍚屼竴閫犲瀷锛屽父椹诲湪鏃ュ巻涓婃柟 */
+.grip-tab {
+  --c: #f6f2e8;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: grab;
+  -webkit-app-region: drag;
+  opacity: 1 !important;
+}
+.grip-tab span { display: block; width: 12px; height: 1.5px; border-radius: 2px; background: rgba(38, 36, 31, 0.42); }
+.grip-tab:hover { width: 26px !important; }
+.strip.is-top .grip-tab, .strip.is-bottom .grip-tab { width: 34px !important; }
+
+/* 鏃х殑鐙珛鎶撴墜涓嶅啀浣跨敤 */
+.grip { display: none; }
+/* 涓嬫媺鏃舵í鎺掞細鎶撴墜鍦ㄥ乏 */
+.strip.is-top .grip, .strip.is-bottom .grip { top: 50%; left: 4px; transform: translateY(-50%); }
+
+/* 鍙栦笅閽夊瓙 */
+.ppin {
+  -webkit-app-region: no-drag;
+  border: 0; background: rgba(255, 255, 255, 0.55);
+  width: 22px; height: 22px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  color: #5c584f; cursor: pointer;
+}
+.ppin:hover { background: #fff; color: #26241f; }
+.panel {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, var(--op, 0.96));
+  box-shadow: 0 26px 50px -26px rgba(20, 20, 30, 0.55);
+}
+.ph { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; -webkit-app-region: drag; opacity: 0; transition: opacity 0.2s; }
+.panel:hover .ph { opacity: 1; }
+.ptitle { flex: 1; font-size: 11px; letter-spacing: 0.14em; color: rgba(38, 36, 31, 0.5); -webkit-app-region: drag; text-align: center; outline: 0; }
+.ptitle:focus { -webkit-app-region: no-drag; background: rgba(255, 255, 255, 0.5); border-radius: 5px; }
+.pdel, .pmore, .px {
+  -webkit-app-region: no-drag;
+  border: 0;
+  background: rgba(255, 255, 255, 0.55);
+  color: #5c584f;
+  height: 22px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 10px;
+  line-height: 1;
+  padding: 0 8px;
+}
+.pmore, .px { width: 22px; padding: 0; border-radius: 50%; font-size: 11px; }
+.pdel:hover, .pmore:hover, .px:hover { background: #fff; }
+.pdel:hover { color: #b0522d; }
+
+.pbody {
+  flex: 1;
+  -webkit-app-region: no-drag;
+  outline: 0;
+  overflow: auto;
+  padding: 4px 2px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #26241f;
+  user-select: text;
+  cursor: text;
+}
+.pbody:empty::before {
+  content: attr(data-placeholder);
+  color: rgba(38, 36, 31, 0.32);
+}
+.pbody img { max-width: 100%; border-radius: 8px; display: block; margin: 6px 0; }
+.pbody ul, .pbody ol { margin: 4px 0; padding-left: 20px; }
+.pbody p { margin: 0 0 4px; }
+
+/* 浠婃棩 TODOLIST 鍒楄〃 */
+.plist { flex: 1; overflow: auto; -webkit-app-region: no-drag; padding: 2px 0; }
+.pl-row {
+  display: grid;
+  grid-template-columns: 20px 18px 1fr 22px 18px;
+  align-items: start;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(38, 36, 31, 0.07);
+}
+.pl-del {
+  width: 18px; height: 18px; padding: 0;
+  border: 0; border-radius: 50%;
+  background: none; color: rgba(38, 36, 31, 0.32);
+  font-size: 10px; line-height: 1; cursor: pointer;
+  opacity: 0.75; transition: opacity 0.15s, color 0.15s;
+}
+.pl-row:hover .pl-del { opacity: 1; }
+.pl-del:hover { color: #b0522d; background: rgba(255, 255, 255, 0.7); }
+
+/* 置顶：平时淡出，悬停或已置顶时显示 */
+.pl-pin {
+  width: 18px; height: 18px; padding: 0; margin-top: 1px;
+  border: 0; border-radius: 50%; background: none;
+  display: grid; place-items: center;
+  color: rgba(38, 36, 31, 0.3);
+  cursor: pointer; opacity: 0;
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+}
+.pl-row:hover .pl-pin { opacity: 1; }
+.pl-pin:hover { color: #2b6f8f; background: rgba(255, 255, 255, 0.7); }
+.pl-pin.is-on { opacity: 1; color: #2b6f8f; }
+.pl-row.is-pinned .pl-num { color: #2b6f8f; }
+
+/* 拖动排序 */
+.pl-row[data-grip], .pl-num[data-grip] { cursor: grab; }
+.pl-row.is-drag { opacity: 0.45; }
+.pl-row.is-drop-before { box-shadow: inset 0 2px 0 0 rgba(43, 111, 143, 0.75); }
+.pl-row.is-drop-after { box-shadow: inset 0 -2px 0 0 rgba(43, 111, 143, 0.75); }
+
+/* 滚动条：细、淡、悬停才显形（原来是系统默认的粗深条） */
+.plist {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(38, 36, 31, 0.18) transparent;
+}
+.plist::-webkit-scrollbar { width: 6px; height: 6px; }
+.plist::-webkit-scrollbar-track { background: transparent; }
+.plist::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+.plist:hover::-webkit-scrollbar-thumb { background: rgba(38, 36, 31, 0.16); }
+.plist::-webkit-scrollbar-thumb:hover { background: rgba(38, 36, 31, 0.3); }
+.plist::-webkit-scrollbar-corner { background: transparent; }
+.pl-num { font-family: var(--mono, monospace); font-size: 10px; color: rgba(38, 36, 31, 0.35); padding-top: 3px; }
+.pl-dot {
+  width: 15px; height: 15px; margin-top: 2px; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(38, 36, 31, 0.3);
+  background: none; cursor: pointer;
+}
+.pl-row.is-done .pl-dot { background: #26241f; border-color: #26241f; box-shadow: inset 0 0 0 2.5px #fff; }
+.pl-text {
+  font-size: 13px; line-height: 1.6; color: #26241f;
+  outline: 0; min-height: 20px; user-select: text; cursor: text;
+  white-space: pre-wrap; word-break: break-word;
+}
+.pl-row.is-done .pl-text { color: #8b857a; text-decoration: line-through; text-decoration-thickness: 1px; }
+/* 鏂板琛屽彧鏈変袱鏍硷紝鍒瀹冩尋杩?18px 鐨勫嬀閫夊垪 */
+.pl-row.pl-new { grid-template-columns: 20px 1fr; }
+.pl-row.is-sub { padding-left: 16px; }
+.pl-row.is-sub .pl-text { font-size: 12px; color: #4a4740; }
+.pl-row.is-sub .pl-dot { width: 12px; height: 12px; margin-top: 4px; }
+/* 闀挎湡璁″垝 */
+.pl-plan .pl-text { white-space: pre-wrap; }
+/* 鐐规爣棰樺垏鏍煎紡 */
+.kind-pop {
+  position: fixed;
+  z-index: 60;
+  min-width: 108px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 16px 30px -18px rgba(20, 20, 30, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+.kind-pop button {
+  display: block; width: 100%; text-align: left;
+  border: 0; background: none; border-radius: 7px;
+  padding: 6px 9px; font-size: 11px; color: #3a3833; cursor: pointer;
+}
+.kind-pop button:hover { background: rgba(16, 16, 20, 0.06); }
+
+/* 璁″垝渚跨锛氭棩鏈?+ 灏忎换鍔?*/
+.pw-dates { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; font-size: 10.5px; color: rgba(38,36,31,.55); }
+.pw-dates input { border: 0; border-radius: 6px; padding: 4px 6px; font-size: 10.5px; background: rgba(38, 36, 31, 0.06); color: #3a3833; outline: 0; }
+.pl-item-new .pl-subtext:empty::before { content: attr(data-placeholder); color: rgba(38, 36, 31, 0.3); }
+.pl-item-new .pl-subdot { opacity: .35; }
+.pl-items { margin: 0 0 4px 0; }
+.pl-item { display: grid; grid-template-columns: 14px 1fr; gap: 8px; align-items: start; padding: 4px 0; }
+.pl-subdot {
+  width: 12px; height: 12px; margin-top: 4px; padding: 0;
+  border-radius: 50%; border: 1px solid rgba(38, 36, 31, 0.28); background: none; cursor: pointer;
+}
+.pl-item.is-done .pl-subdot { background: #26241f; border-color: #26241f; box-shadow: inset 0 0 0 2.5px #fff; }
+.pl-subtext { font-size: 12px; line-height: 1.6; color: #34322c; outline: 0; white-space: pre-wrap; word-break: break-word; cursor: text; }
+.pl-item.is-done .pl-subtext { color: #8b857a; text-decoration: line-through; }
+.pl-new .pl-text:empty::before { content: attr(data-placeholder); color: rgba(38, 36, 31, 0.3); white-space: nowrap; }
+.pl-new .pl-num { color: rgba(38, 36, 31, 0.3); }
+
+/* 搴曢儴鏍煎紡宸ュ叿鏉★細榧犳爣绉讳笂鍘绘墠鍑虹幇 */
+.ptools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(38, 36, 31, 0.1);
+  opacity: 0;
+  transition: opacity 0.2s;
+  -webkit-app-region: no-drag;
+}
+.panel:hover .ptools { opacity: 1; }
+.ptools button {
+  flex: 1;
+  border: 0;
+  background: none;
+  color: rgba(38, 36, 31, 0.6);
+  font-size: 12px;
+  padding: 4px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.ptools button:hover { background: rgba(255, 255, 255, 0.7); color: #26241f; }
+
+.pextra { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(38, 36, 31, 0.1); -webkit-app-region: no-drag; }
+.prow2 { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.prow2:last-child { margin-bottom: 0; }
+.plabel { font-size: 9px; color: rgba(38, 36, 31, 0.55); letter-spacing: 0.1em; width: 40px; }
+.pswatches { display: flex; gap: 6px; }
+.pswatches button {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 0; padding: 0; cursor: pointer;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 30, 0.15);
+}
+.pswatches button.is-on { box-shadow: inset 0 0 0 1px rgba(20, 20, 30, 0.2), 0 0 0 2px #fff, 0 0 0 3px #26241f; }
+#popacity { flex: 1; height: 16px; accent-color: rgba(38, 36, 31, 0.55); }
+.prow2 .mini {
+  border: 0;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 10px;
+  background: rgba(38, 36, 31, 0.08);
+  color: #3a3833;
+  cursor: pointer;
+}
+.prow2 .mini.is-on { background: #26241f; color: #fff; }
+/* 閹碘偓閺堝绌剁粭娲€婇柈顭掔窗闂€鎸庢埂鐠佲€冲灊鐢?*/
+.plan-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 2px 0 20px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(236, 227, 213, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(16, 16, 20, 0.05);
+}
+.ps-label {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: #8d7a5c;
+  display: flex;
+  align-items: center;
+}
+.ps-list { display: flex; gap: 12px; overflow-x: auto; flex: 1; padding-bottom: 2px; scrollbar-width: thin; }
+.plan-card {
+  flex: 1 0 220px;
+  min-width: 220px;
+  text-align: left;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 14px 26px -22px rgba(20, 20, 30, 0.8), inset 0 0 0 1px rgba(16, 16, 20, 0.05);
+  transition: transform 0.18s var(--ease), box-shadow 0.18s;
+}
+.plan-card:hover { transform: translateY(-2px); box-shadow: 0 20px 30px -22px rgba(20, 20, 30, 0.85), inset 0 0 0 1px rgba(16, 16, 20, 0.08); }
+.pc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.pc-name { font-size: 13px; font-weight: 600; color: #232120; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-span { font-size: 9.5px; color: var(--mute); flex: none; }
+.pc-bar { display: block; height: 4px; border-radius: 3px; background: rgba(16, 16, 20, 0.08); margin: 9px 0 7px; overflow: hidden; }
+.pc-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #cbb98f, #a8935f); }
+.pc-meta { display: flex; justify-content: space-between; font-size: 10px; color: var(--mute); }
+
+/* 閺冦儲婀￠崡鈥茬瑐閻ㄥ嫯鍤滅€规矮绠熼弽鍥暯 */
+.dc-title {
+  font-size: 11px;
+  color: #4a4740;
+  outline: 0;
+  min-width: 12px;
+  cursor: text;
+}
+.dc-title:empty::before { content: '閸旂姳閲滈弽鍥暯'; color: rgba(16, 16, 20, 0.22); font-weight: 400; }
+.dc-title:focus { background: rgba(255, 255, 255, 0.75); border-radius: 4px; padding: 0 3px; }
+
+/* 閼奉亞鏁辨笟璺劮閿涙碍鐖ｆ０姗堢礄缁楊兛绔寸悰宀嬬礆+ 濮濓絾鏋?*/
+.fp-title {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--ink);
+  padding: 0 0 10px;
+  border-bottom: 1px solid rgba(16, 16, 20, 0.09);
+  margin-bottom: 12px;
+}
+.fp-title::placeholder { color: rgba(16, 16, 20, 0.22); }
+
+/* 绱㈠紩鏉★細鎮仠鏄剧ず妯″紡 */
+.strip.is-hover .tabs { opacity: 0.14; transition: opacity 0.24s ease; }
+.strip.is-hover:hover .tabs { opacity: 1; }
+.strip.is-hover .grip-tab { opacity: 0.35 !important; }
+.strip.is-hover::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; right: 0;
+  width: 6px;
+  background: rgba(20, 20, 30, 0.06);
+}
+
+.pl-up {
+  border: 0; background: none; cursor: pointer;
+  font-size: 11px; line-height: 1; padding: 0 3px;
+  color: inherit; opacity: .35;
+}
+.pl-row:hover .pl-up { opacity: .8; }
+
+/* 索引条：悬停模式不再淡到看不见（之前 0.14 几乎全透明） */
+.strip.is-hover .tabs { opacity: 0.42 !important; }
+.strip.is-hover:hover .tabs { opacity: 1 !important; }
+.strip.is-off .tabs { opacity: 0 !important; width: 0 !important; }
+.strip.is-off::after { opacity: 1 !important; }
+
+/* 常显模式：标签实色，不被任何透明度影响 */
+.strip.is-always .tabs { opacity: 1 !important; }
+.tab { background: var(--c, #fbf8f0) !important; }
+
+/* 桌面便笺每一行：序号 勾 正文 ↑ 图钉 ✕ —— 六列一行排开（之前只给了五列，✕ 被挤到第二行） */
+.pl-row {
+  grid-template-columns: 20px 18px minmax(0, 1fr) 18px 18px 18px !important;
+  gap: 6px !important;
+  align-items: start !important;
+}
+.pl-row > * { min-width: 0; }
+.pl-up { width: 18px; height: 18px; padding: 0; display: grid; place-items: center; }
+
+/* 去掉索引条最右边那根灰色细竖线 */
+.strip::after { display: none !important; content: none !important; }
+
+/* 行里只剩：序号 · 勾 · 正文 · ↑ · ✕（五列），置顶只保留面板右上角那一个 */
+.pl-row {
+  grid-template-columns: 20px 18px minmax(0, 1fr) 18px 18px !important;
+}
+.pl-pin { display: none !important; }
+
+/* 桌面便笺：↑ 置顶键常显可见（之前太淡，像没有） */
+.pl-up {
+  width: 18px; height: 18px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; background: none; cursor: pointer;
+  font-size: 12px; line-height: 1; color: rgba(38,36,31,.42);
+  opacity: .85;
+}
+.pl-row:hover .pl-up { opacity: 1; color: rgba(38,36,31,.8); }
+.pl-up:hover { background: rgba(255,255,255,.75); border-radius: 50%; }
+
+/* 跨天便笺的索引标签：今天仍在区间内时加一圈描边 */
+.tab.is-active-day { box-shadow: -8px 2px 16px -10px rgba(20,20,30,.55), inset 0 0 0 1.5px rgba(90,150,220,.85); }
+
+/* 索引标签：去掉向右投射的阴影（点开时不再盖住旁边） */
+.tab,
+.tab:hover,
+.tab.is-active-day,
+.strip.is-left .tab,
+.strip.is-left .tab:hover {
+  box-shadow: inset 1px 0 0 rgba(255,255,255,.5) !important;
+}
+.tab.is-active-day { outline: 1.5px solid rgba(90,150,220,.85); outline-offset: -2px; }
+.strip .tabs { filter: none !important; }
+
+/* 索引条始终可见：不再因为“悬停/关闭”模式而整条消失 */
+.strip .tabs,
+.strip.is-hover .tabs,
+.strip.is-off .tabs,
+.strip.is-always .tabs {
+  opacity: 1 !important;
+  width: auto !important;
+  transform: none !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+}
+.strip.is-off::after { display: none !important; }
+.tab { opacity: 1 !important; }

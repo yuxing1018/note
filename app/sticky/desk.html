@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>桌面便签</title>
+<link rel="stylesheet" href="desk.css">
+</head>
+<body>
+  <!-- 贴边标签条（固定） -->
+  <div class="strip" id="strip">
+    <div class="grip" id="grip" title="按住拖动整列，可贴到任意一边">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div class="cards" id="cards" hidden></div>
+    <button class="add" id="add" title="新建便签">＋</button>
+    <button class="mode" id="mode" title="切换标签 / 便笺">标签</button>
+    <button class="closer" id="closer" title="收起桌面便签">✕</button>
+    <div class="tpl" id="tpl" hidden></div>
+  </div>
+
+  <!-- 展开的便笺（独立小窗，可拖动） -->
+  <section class="panel" id="panel" hidden>
+    <header class="ph" id="ph">
+      <button class="pdel" id="pdel" title="删除这张便笺" aria-label="删除这张便笺">✕</button>
+      <span class="ptitle" id="ptitle" contenteditable="false" spellcheck="false">TODO</span>
+      <button class="ppin" id="ppin" title="从桌面取下" aria-label="从桌面取下">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M9 3h6l-1 6 3.5 3.5H6.5L10 9 9 3z"/><path d="M12 12.5V21"/></svg>
+      </button>
+      <button class="pmore" id="pmore" title="颜色与透明度">☰</button>
+      <button class="px" id="collapse" title="收回">—</button>
+    </header>
+
+    <div class="pbody" id="pbody" contenteditable="true" spellcheck="false" data-placeholder="写点什么…"></div>
+    <div class="plist" id="plist" hidden></div>
+
+    <div class="ptools" id="ptools">
+      <button data-cmd="bold" title="加粗"><b>B</b></button>
+      <button data-cmd="italic" title="斜体"><i>I</i></button>
+      <button data-cmd="underline" title="下划线"><u>U</u></button>
+      <button data-cmd="strikeThrough" title="删除线"><s>S</s></button>
+      <button data-cmd="insertUnorderedList" title="列表">☰</button>
+      <button data-cmd="image" title="插入图片">▣</button>
+      <input type="file" id="pimg" accept="image/*" hidden>
+    </div>
+
+    <div class="pextra" id="pextra" hidden>
+      <div class="prow2" id="prow-kind">
+        <span class="plabel">类型</span>
+        <button class="mini" id="kind-todo" data-kind="todo">To-do</button>
+        <button class="mini" id="kind-free" data-kind="free">自由</button>
+      </div>
+      <div class="prow2">
+        <span class="plabel">颜色</span>
+        <div class="pswatches" id="pswatches"></div>
+      </div>
+      <div class="prow2">
+        <span class="plabel">透明度</span>
+        <input type="range" id="popacity" min="45" max="100" step="2" value="96">
+      </div>
+    </div>
+  </section>
+
+  <script src="desk.js"></script>
+</body>
+</html>
