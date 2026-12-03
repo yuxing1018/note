@@ -3,7 +3,9 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 
 const root = './';
 const site = root + 'bq-desk/';
-const personal = readFileSync(root + 'personal-data.js', 'utf8');
+import { existsSync } from 'node:fs';
+const seedFile = existsSync(root + 'personal-data.js') ? root + 'personal-data.js' : site + 'data.js';
+const personal = readFileSync(seedFile, 'utf8');
 
 /* 0. 给资源打版本号，避免托管页缓存旧 JS 导致"保存按钮是假的" */
 const stamp = Date.now().toString(36).slice(-6);

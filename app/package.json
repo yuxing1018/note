@@ -5,6 +5,9 @@
   "description": "便笺 · 装置台（桌面版）",
   "main": "main.js",
   "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
   "author": "",
   "devDependencies": {
     "electron": "^45.0.0"
