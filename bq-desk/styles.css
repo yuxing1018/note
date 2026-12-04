@@ -3510,3 +3510,55 @@ li.is-drop { box-shadow: inset 0 2px 0 0 rgba(90,150,220,.75); }
 }
 .toc-sort:hover { color: #101014; }
 .nb-head .toc-sort { color: #8a8a94; }
+
+/* 目录标题编辑时：只有文字本身有底/边框，不是整行一个大框 */
+.toc-item.is-on:has(.ti-name:focus) { background: transparent !important; }
+.toc-item .ti-name {
+  display: inline-block;
+  min-width: 0;
+  max-width: calc(100% - 46px);
+  padding: 1px 4px;
+  border-radius: 5px;
+}
+.toc-item .ti-name:focus {
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(90,150,220,.55);
+  outline: 0;
+}
+
+/* 目录标题：宽度跟着文字走，不再被 flex:1 拉满整行 */
+.toc-item .ti-name {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  max-width: calc(100% - 44px) !important;
+  border-bottom: 0 !important;
+}
+.toc-item .ti-name:focus {
+  background: #fff !important;
+  box-shadow: 0 0 0 1.5px rgba(90,150,220,.5) !important;
+  border-radius: 5px !important;
+}
+/* 编辑时该行不要灰底，避免出现“两层框” */
+.toc-item:has(.ti-name:focus) { background: transparent !important; }
+
+/* 搜索框：右上角，和筛选胶囊同一行 */
+.all-search {
+  width: 132px; height: 26px;
+  border: 0; border-radius: 999px;
+  padding: 0 12px;
+  background: rgba(255,255,255,.75);
+  box-shadow: inset 0 0 0 1px rgba(16,16,20,.1);
+  font: inherit; font-size: 10.5px; color: #2b2b32;
+  outline: 0;
+}
+.all-search::placeholder { color: #a8a8b2; }
+.all-search:focus { box-shadow: inset 0 0 0 1px rgba(16,16,20,.3); background: #fff; }
+
+/* 跨天便笺在 TODO 页的「延续」标记 */
+.n-cont {
+  display: inline-block; margin-right: 6px;
+  font-size: 8.5px; letter-spacing: .04em;
+  color: #5c7794; background: rgba(90,140,200,.12);
+  border-radius: 4px; padding: 1px 5px;
+  vertical-align: 1px;
+}

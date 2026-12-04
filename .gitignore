@@ -3,3 +3,6 @@ dist/
 app/renderer/
 *.log
 .DS_Store
+
+# 构建产物（node build-all.mjs 生成）
+bq-desk/bq-desk-local.html

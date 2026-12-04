@@ -368,6 +368,19 @@
         tocSort: ['edit', 'created', 'name'].indexOf(s.theme && s.theme.tocSort) >= 0 ? s.theme.tocSort : 'edit',
         desktopCleanup: !!(s.theme && s.theme.desktopCleanup)
       },
+      _migrate: (function (notes) {
+        const groups = {};
+        notes.forEach((n) => {
+          if (!n.end || typeof n.cardSpan === 'boolean') return;
+          const k = n.date + '|' + n.end;
+          (groups[k] = groups[k] || []).push(n);
+        });
+        Object.keys(groups).forEach((k) => {
+          const arr = groups[k];
+          if (arr.length >= 2) arr.forEach((n) => { n.cardSpan = true; });
+        });
+        return true;
+      })(notes),
       freeId: s.freeId || '',
       free: { text: (s.free && s.free.text) || '' },
       plans: (Array.isArray(s.plans) ? s.plans : []).map((p) => ({
@@ -684,8 +697,10 @@
   function freeNoteToday(create) {
     const t = todayKey();
     let n = state.notes.find((x) => x.kind === 'free' && x.date === t);
-    /* 兼容旧数据：曾经用 state.free 存过纯文本，迁移成一条正式便笺 */
-    if (!n && create && state.free && String(state.free.text || '').trim()) {
+    /* 兼容旧数据：曾用 state.free 存纯文本。
+       只在「整本便笺库里一条自由便笺都没有」时迁移一次，避免每天凭空多出一张副本 */
+    if (!n && create && state.free && String(state.free.text || '').trim()
+        && !state.notes.some((x) => x.kind === 'free')) {
       n = {
         id: 'n' + Date.now().toString(36) + Math.floor(Math.random() * 100),
         text: String(state.free.text), html: '', kind: 'free', date: t, tone: 'paper',
@@ -693,6 +708,7 @@
       };
       state.notes.push(n);
       state.freeId = n.id;
+      state.free.text = '';
     }
     if (!n && create) {
       n = {
@@ -832,6 +848,7 @@
       '<div class="dce-row">' +
         '<input class="dce-f" data-inline="url" data-id="' + n.id + '" value="' + esc(n.url || '') + '" placeholder="链接（可选）">' +
         '<input class="dce-f" data-inline="event" data-id="' + n.id + '" value="' + esc(n.event || '') + '" placeholder="具体事件">' +
+        '<input class="dce-f" type="date" data-inline="end" data-id="' + n.id + '" value="' + esc(n.end || '') + '" title="这条任务自己的截止日（可不填）">' +
       '</div>' +
       '<div class="dce-foot">' +
         '<button type="button" class="dce-del" data-act="del-note" data-id="' + n.id + '">删除</button>' +
@@ -896,7 +913,7 @@
     const key = rawKey.replace('\u0001free', '');
     const done = list.filter((n) => n.done).length;
     const d = byName ? null : parseDay(key);
-    const title = (byName ? key : (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日');
+    const title = (byName ? key : (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日' + (isFreeCard ? ' · 自由' : ''));
     const sub = byName ? list.length + ' 条' : (isFreeCard ? list.length + ' 条' : WD[d.getDay()] + ' · ' + done + '/' + list.length);
     const cardKey = list[0] ? list[0].id : '';
     const isOpen = !!openCards[cardKey];
@@ -1021,7 +1038,10 @@
   function notesView() {
     const themeForDate = state.theme || {};
     const t = themeForDate.pageDate || todayKey();
-    const list = notesOf(t).filter((n) => !isFreeNote(n));
+    const list = notesOf(t)
+      .filter((n) => !isFreeNote(n))
+      .filter((n) => n.date === t || !n.cardSpan)
+      .map((n) => (n.date === t ? n : Object.assign({}, n, { _cont: true })));
     const done = list.filter((n) => n.done).length;
     const pct = list.length ? Math.round((done / list.length) * 100) : 0;
     const d = parseDay(t);
@@ -1098,8 +1118,10 @@
     } else if (mode === 'all' && (theme.allKind || 'all') !== 'plan') {
       const byName = theme.allBy === 'name';
       const kind = theme.allKind || 'all';
+      const q = String(allQuery || '').trim().toLowerCase();
       const pool = state.notes
         .filter((n) => kind === 'all' || (n.kind || 'todo') === kind)
+        .filter((n) => !q || String(n.text || '').toLowerCase().includes(q))
         .filter((n) => String(n.text || '').trim() || state.notes.some((c) => c.parent === n.id));
       const groups = {};
       pool.forEach((n) => {
@@ -1120,6 +1142,7 @@
           '<span class="all-sep"></span>' +
           '<button class="pill' + (!byName ? ' is-on' : '') + '" data-act="all-by" data-by="date">按日期</button>' +
           '<button class="pill' + (byName ? ' is-on' : '') + '" data-act="all-by" data-by="name">按名字</button>' +
+          '<input class="all-search" id="all-search" type="search" placeholder="搜索便笺…" value="' + esc(allQuery) + '" autocomplete="off">' +
           '<span class="all-stat">' + pool.length + ' 条</span>' +
         '</div>' +
       '</div>';
@@ -1237,7 +1260,7 @@
               '<aside class="nb-toc">' + notebookTocHtml(mode, t, theme) + '</aside>' +
               '<div class="nb-main">' +
                 (theme.tocOpen
-                  ? '<input class="nb-title nb-title-main" id="nb-title" data-date="' + t + '" value="' + esc((theme.dayTitles || {})[t] || (mode === 'plan' ? '计划' : theme.title)) + '" placeholder="' + (mode === 'plan' ? '计划' : '今日 TODO') + '" maxlength="24" aria-label="这一页的标题，可以改">' 
+                  ? '<input class="nb-title nb-title-main" id="nb-title" data-date="' + t + '" value="' + esc((theme.dayTitles || {})[t] || '') + '" placeholder="' + (mode === 'plan' ? '计划' : 'TODO') + '" maxlength="24" aria-label="这一页的标题，可以改">' 
                   : '') +
                 body +
               '</div>' +
@@ -1930,6 +1953,7 @@
   let weekPlanSel = null;
   let calPanelYear = null;
   let calYearMode = false;
+  let allQuery = '';
   /* 钉到桌面的那张窗口：内容跟着便笺本当前这一页 */
   function pageTargetFor() {
     const m = (state.theme && state.theme.mode) || 'today';
@@ -2321,7 +2345,7 @@
       const ev = pop.querySelector('[data-dp-end]');
       const endV = ev ? ev.value : '';
       const endOk = /^\d{4}-\d{2}-\d{2}$/.test(endV) && endV > dv ? endV : '';
-      ids.forEach((id) => { const x = findNote(id); if (x) { x.date = dv; x.end = endOk; } });
+      ids.forEach((id) => { const x = findNote(id); if (x) { x.date = dv; x.end = endOk; x.cardSpan = !!endOk; } });
       state.theme.pageDate = dv;
       pop.remove();
       persist(); syncNow(); render();
@@ -2361,7 +2385,7 @@
       const ev = pop.querySelector('[data-dp-end]').value;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dv)) { toast('先选一个日期'); return; }
       const endOk = /^\d{4}-\d{2}-\d{2}$/.test(ev) && ev > dv ? ev : '';
-      ids.forEach((id) => { const x = findNote(id); if (x) { x.date = dv; x.end = endOk; } });
+      ids.forEach((id) => { const x = findNote(id); if (x) { x.date = dv; x.end = endOk; x.cardSpan = !!endOk; } });
       pop.remove();
       commit('整张便笺已改到 ' + dv.slice(5).replace('-', '/') + (endOk ? ' — ' + endOk.slice(5).replace('-', '/') : ''));
     });
@@ -2971,6 +2995,9 @@
         const k = inp.dataset.inline;
         if (k) n[k] = inp.value;
       });
+      /* 单条设了结束日期：这是"这条任务"的时间，不是整张便笺的延续 */
+      if (n.end) n.cardSpan = false;
+      if (n.end && n.end <= n.date) n.end = '';
       editingId = null;
       persist();
       syncNow();
@@ -3230,7 +3257,7 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dv)) { toast('先选一个日期'); return; }
       const ev = en ? en.value : '';
       const endOk = /^\d{4}-\d{2}-\d{2}$/.test(ev) && ev > dv ? ev : '';
-      ids.forEach((id) => { const x = findNote(id); if (x) { x.date = dv; x.end = endOk; } });
+      ids.forEach((id) => { const x = findNote(id); if (x) { x.date = dv; x.end = endOk; x.cardSpan = !!endOk; } });
       commit('整张便笺已改到 ' + dv.slice(5).replace('-', '/') + (endOk ? ' — ' + endOk.slice(5).replace('-', '/') : ''));
     },
     'row-up': (el) => {
@@ -3926,6 +3953,13 @@
         state.theme.freeActive = fn.id;
         persist();
         syncNow();
+        return;
+      }
+      if (e.target.id === 'all-search') {
+        allQuery = e.target.value || '';
+        render();
+        const box = document.getElementById('all-search');
+        if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
         return;
       }
       if (e.target.id === 'summary-input') {
