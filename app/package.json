@@ -1,7 +1,7 @@
 {
   "name": "bianqian-desk",
   "productName": "便笺",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "便笺 · 装置台（桌面版）",
   "main": "main.js",
   "private": true,
